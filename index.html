@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Universal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #0a0a0a;
+            --background-dark: #000000;
+            --background-medium: #050505;
+            --background-light: #111111;
+            --text-primary: #e0e0e0;
+            --text-secondary: #888888;
+            --border-color: #222222;
+            --accent-color: #333333;
+        }
+
+        body {
+            background: var(--background-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            background: var(--background-dark);
+        }
+
+        /* Letreiro Informativo - Preto Total */
+        .news-ticker {
+            background: var(--primary-color);
+            color: var(--text-primary);
+            padding: 8px 0;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        .ticker-content {
+            display: flex;
+            animation: ticker 40s linear infinite;
+            white-space: nowrap;
+        }
+
+        .ticker-item {
+            padding: 0 20px;
+            font-weight: 500;
+            font-size: clamp(0.8rem, 2vw, 1rem);
+        }
+
+        .ticker-item::before {
+            content: "•";
+            margin-right: 8px;
+            color: #666666;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Header - Preto Total */
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: var(--primary-color);
+            border-radius: 8px;
+            z-index: 10;
+            border: 1px solid var(--border-color);
+        }
+
+        .subtitle {
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            color: var(--text-secondary);
+        }
+
+        /* Layout Principal */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 12px;
+            flex: 1;
+            min-height: 60vh;
+        }
+
+        /* Media Queries para Responsividade */
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 8px;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .news-ticker {
+                margin-bottom: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .main-content {
+                gap: 8px;
+            }
+            
+            header {
+                padding: 8px;
+                margin-bottom: 8px;
+            }
+        }
+
+        /* Seções de Mídia - Preto Total */
+        .media-section {
+            background: var(--primary-color);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            min-height: 300px;
+        }
+
+        @media (max-width: 768px) {
+            .media-section {
+                padding: 10px;
+                min-height: 250px;
+            }
+        }
+
+        .section-title {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 400;
+        }
+
+        /* Controles - Preto Total */
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 480px) {
+            .control-group {
+                gap: 4px;
+            }
+        }
+
+        button {
+            background: var(--background-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: clamp(6px, 2vw, 10px) clamp(8px, 2vw, 14px);
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: clamp(0.8rem, 2vw, 0.95rem);
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        button:hover {
+            background: #1a1a1a;
+            border-color: #333;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-label {
+            background: var(--background-light);
+            color: var(--text-primary);
+            padding: clamp(6px, 2vw, 10px) clamp(8px, 2vw, 14px);
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.2s ease;
+            font-size: clamp(0.8rem, 2vw, 0.95rem);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            flex: 1;
+        }
+
+        .file-label:hover {
+            background: #1a1a1a;
+        }
+
+        .toggle-btn {
+            background: #0a0a0a;
+            border-color: #1a1a1a;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent-color);
+            border-color: #444;
+        }
+
+        /* Área de Exibição de Mídia - Preto Total */
+        .media-display {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 6px;
+            background: var(--primary-color);
+            min-height: 200px;
+            position: relative;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .media-display {
+                min-height: 150px;
+            }
+        }
+
+        .gif-container {
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .gif-display {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        /* Player de Áudio - Preto Total */
+        .audio-player {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .progress-container {
+            background: var(--background-light);
+            border-radius: 3px;
+            height: 6px;
+            margin: 8px 0;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-bar {
+            background: #444444;
+            border-radius: 3px;
+            height: 100%;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 5px;
+            -webkit-appearance: none;
+            background: var(--background-light);
+            border-radius: 2px;
+            outline: none;
+            border: 1px solid var(--border-color);
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: clamp(12px, 3vw, 16px);
+            height: clamp(12px, 3vw, 16px);
+            border-radius: 50%;
+            background: #444444;
+            cursor: pointer;
+            border: 1px solid #666;
+        }
+
+        /* Playlist - Preto Total */
+        .playlist {
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--primary-color);
+            border-radius: 5px;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .playlist {
+                max-height: 150px;
+            }
+        }
+
+        .playlist-item {
+            padding: clamp(6px, 2vw, 8px) clamp(8px, 2vw, 10px);
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .playlist-item:hover {
+            background: #0a0a0a;
+        }
+
+        .playlist-item.active {
+            background: #1a1a1a;
+            color: #cccccc;
+        }
+
+        .playlist-item.playing {
+            background: #222222;
+            color: #ffffff;
+        }
+
+        .playlist-item.playing::before {
+            content: "▶";
+            margin-right: 8px;
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .playlist-controls {
+            display: flex;
+            gap: 4px;
+            margin-left: 8px;
+        }
+
+        .playlist-control-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            min-width: auto;
+            flex: 0;
+        }
+
+        .playlist-control-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+
+        .video-info {
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Informações de Mídia - Preto Total */
+        .media-info {
+            padding: 8px;
+            font-size: clamp(0.8rem, 2vw, 0.9rem);
+            color: var(--text-secondary);
+            text-align: center;
+            background: var(--primary-color);
+            border-radius: 5px;
+            margin-top: 8px;
+            border: 1px solid var(--border-color);
+            word-break: break-word;
+        }
+
+        /* Indicadores de Status - Preto Total */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+        }
+
+        .status-dot {
+            width: clamp(6px, 2vw, 8px);
+            height: clamp(6px, 2vw, 8px);
+            border-radius: 50%;
+            background: #333;
+            flex-shrink: 0;
+        }
+
+        .status-dot.active {
+            background: #666;
+        }
+
+        .status-dot.loading {
+            background: #555;
+            animation: pulse 1s infinite;
+        }
+
+        /* Footer - Preto Total */
+        footer {
+            text-align: center;
+            padding: 8px;
+            margin-top: 12px;
+            color: #666;
+            font-size: clamp(0.7rem, 2vw, 0.8rem);
+            background: var(--primary-color);
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: clamp(10px, 3vw, 14px);
+            height: clamp(10px, 3vw, 14px);
+            border: 2px solid #333;
+            border-top: 2px solid #666;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar Personalizada - Preto Total */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        /* Utilidades Responsivas */
+        .mobile-only {
+            display: none;
+        }
+
+        .desktop-only {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-only {
+                display: block;
+            }
+            
+            .desktop-only {
+                display: none;
+            }
+        }
+
+        /* Orientação Retrato vs Paisagem */
+        @media (orientation: portrait) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .media-section {
+                padding: 8px;
+            }
+            
+            .player-controls {
+                gap: 6px;
+            }
+        }
+
+        /* High DPI Displays */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .gif-display {
+                image-rendering: -webkit-optimize-contrast;
+                image-rendering: crisp-edges;
+            }
+        }
+
+        /* Estilo para o botão de exemplo */
+        .example-btn {
+            background: #1a1a1a;
+            border-color: #333;
+        }
+
+        .example-btn:hover {
+            background: #222;
+        }
+
+        /* Efeito de brilho sutil nos elementos interativos */
+        button:focus, .file-label:focus {
+            outline: 1px solid #444;
+        }
+
+        /* Controles de navegação da playlist */
+        .playlist-nav {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .playlist-nav button {
+            flex: 1;
+        }
+
+        /* Indicador de reprodução automática */
+        .auto-play-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            color: #70c070;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Letreiro Informativo -->
+        <div class="news-ticker">
+            <div class="ticker-content">
+                <div class="ticker-item"> Player Universal - Suporte Completo</div>
+                <div class="ticker-item"> Totalmente responsivo para todos os dispositivos</div>
+                <div class="ticker-item"> Playlist com reprodução automática</div>
+                <div class="ticker-item"> Modo repetição automática</div>
+                <div class="ticker-item"> Visualizador de GIFs em alta qualidade</div>
+            </div>
+        </div>
+
+      
+
+        <div class="main-content">
+            <!-- Seção de Áudio -->
+            <div class="media-section">
+                <h2 class="section-title"> Controles de Áudio</h2>
+                <div class="player-controls">
+                    <div class="control-group">
+                        <button id="playBtn">▶ Reproduzir</button>
+                        <button id="pauseBtn">⏸ Pausar</button>
+                        <button id="stopBtn">⏹ Parar</button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label for="audioFile" class="file-label"> Adicionar Música</label>
+                        <input type="file" id="audioFile" class="file-input" accept="audio/*" multiple>
+                        <button id="exampleAudioBtn" class="example-btn"> Exemplos</button>
+                    </div>
+                    
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span>
+                        <span id="duration">0:00</span>
+                    </div>
+                    
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                
+                    <div class="control-group volume-control">
+                        <span> Volume:</span>
+                        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.1" value="0.7" aria-label="Controle de volume">
+                    </div>
+                    
+                    <div class="control-group">
+                        <button id="repeatAudioBtn" class="toggle-btn">🔄 Repetir Música</button>
+                        <button id="shuffleBtn" class="toggle-btn">🔀 Embaralhar</button>
+                    </div>
+                    
+                    <div class="playlist-nav">
+                        <button id="prevBtn">⏮ Anterior</button>
+                        <button id="nextBtn">⏭ Próxima</button>
+                    </div>
+                    
+                    <div class="status-indicator">
+                        <div class="status-dot" id="audioStatus"></div>
+                        <span id="audioStatusText">Parado</span>
+                    </div>
+                    
+                    <div class="auto-play-indicator">
+                        <span> Reprodução automática: <span id="autoPlayStatus">ATIVA</span></span>
+                    </div>
+                    
+                    <div class="playlist" id="audioPlaylist">
+                        <div class="playlist-item">
+                            Nenhuma música na playlist
+                            <div class="video-info">Adicione músicas para começar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção de GIF -->
+            <div class="media-section">
+                <div class="player-controls">
+                    <div class="control-group">
+                        <label for="gifFile" class="file-label"> Selecionar GIF</label>
+                        <input type="file" id="gifFile" class="file-input" accept="image/gif">
+                        <button id="repeatGifBtn" class="toggle-btn">Repetir GIF</button>
+                    </div>
+                    
+                    <div class="status-indicator">
+                        <div class="status-dot" id="gifStatus"></div>
+                        <span id="gifStatusText">Nenhum GIF</span>
+                    </div>
+                    
+                    <div class="media-display">
+                        <div class="gif-container">
+                            <img id="gifDisplay" class="gif-display" src="" alt="GIF selecionado" loading="lazy">
+                        </div>
+                    </div>
+                    
+                    <div class="media-info" id="gifInfo">
+                        <span class="desktop-only">Arraste e solte um GIF aqui ou use o botão de seleção</span>
+                        <span class="mobile-only">Toque em "Selecionar GIF" para carregar uma imagem</span>
+                    </div>
+                </div>
+            </div>
+    
+
+    <script>
+        // Elementos de áudio
+        const audioPlayer = new Audio();
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const audioFile = document.getElementById('audioFile');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const audioPlaylist = document.getElementById('audioPlaylist');
+        const repeatAudioBtn = document.getElementById('repeatAudioBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const audioStatus = document.getElementById('audioStatus');
+        const audioStatusText = document.getElementById('audioStatusText');
+        const exampleAudioBtn = document.getElementById('exampleAudioBtn');
+        const autoPlayStatus = document.getElementById('autoPlayStatus');
+
+        // Elementos de GIF
+        const gifDisplay = document.getElementById('gifDisplay');
+        const gifFile = document.getElementById('gifFile');
+        const repeatGifBtn = document.getElementById('repeatGifBtn');
+        const gifStatus = document.getElementById('gifStatus');
+        const gifStatusText = document.getElementById('gifStatusText');
+        const gifInfo = document.getElementById('gifInfo');
+
+        // Estados
+        let isAudioRepeating = false;
+        let isShuffled = false;
+        let isGifRepeating = false;
+        let currentGif = null;
+        let playlist = [];
+        let currentTrackIndex = -1;
+        let originalPlaylistOrder = [];
+
+        // Funções para áudio
+        function playAudio() {
+            if (playlist.length === 0) {
+                audioStatusText.textContent = 'Playlist vazia';
+                return;
+            }
+
+            // Se não há música atual, tocar a primeira
+            if (currentTrackIndex === -1) {
+                currentTrackIndex = 0;
+                loadTrack(currentTrackIndex);
+            } else {
+                audioPlayer.play().then(() => {
+                    audioStatus.classList.add('active');
+                    audioStatusText.textContent = 'Reproduzindo';
+                    updatePlaylistUI();
+                }).catch(error => {
+                    console.error("Erro ao reproduzir áudio:", error);
+                    audioStatusText.textContent = 'Erro ao reproduzir';
+                });
+            }
+        }
+
+        function pauseAudio() {
+            audioPlayer.pause();
+            audioStatus.classList.remove('active');
+            audioStatusText.textContent = 'Pausado';
+            updatePlaylistUI();
+        }
+
+        function stopAudio() {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            progressBar.style.width = '0%';
+            currentTimeEl.textContent = '0:00';
+            audioStatus.classList.remove('active');
+            audioStatusText.textContent = 'Parado';
+            updatePlaylistUI();
+        }
+
+        function loadTrack(index) {
+            if (index < 0 || index >= playlist.length) return;
+            
+            currentTrackIndex = index;
+            const track = playlist[index];
+            audioPlayer.src = track.url;
+            
+            audioStatusText.textContent = `Carregando: ${track.name}`;
+            updatePlaylistUI();
+            
+            // Aguardar o áudio carregar e depois reproduzir
+            audioPlayer.load();
+            audioPlayer.oncanplaythrough = function() {
+                audioPlayer.play().then(() => {
+                    audioStatus.classList.add('active');
+                    audioStatusText.textContent = `Reproduzindo: ${track.name}`;
+                    updatePlaylistUI();
+                }).catch(error => {
+                    console.error("Erro ao reproduzir áudio:", error);
+                    audioStatusText.textContent = 'Erro ao reproduzir';
+                });
+            };
+            
+            audioPlayer.onerror = function() {
+                audioStatusText.textContent = 'Erro ao carregar música';
+                // Tentar próxima música após 2 segundos
+                setTimeout(() => {
+                    playNextTrack();
+                }, 2000);
+            };
+        }
+
+        function playNextTrack() {
+            if (playlist.length === 0) return;
+            
+            const nextIndex = (currentTrackIndex + 1) % playlist.length;
+            loadTrack(nextIndex);
+        }
+
+        function playPrevTrack() {
+            if (playlist.length === 0) return;
+            
+            const prevIndex = currentTrackIndex <= 0 ? playlist.length - 1 : currentTrackIndex - 1;
+            loadTrack(prevIndex);
+        }
+
+        function updateProgress(e) {
+            const { duration, currentTime } = e.srcElement;
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            
+            let minutes = Math.floor(currentTime / 60);
+            let seconds = Math.floor(currentTime % 60);
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            currentTimeEl.textContent = `${minutes}:${seconds}`;
+            
+            if (duration && !isNaN(duration)) {
+                minutes = Math.floor(duration / 60);
+                seconds = Math.floor(duration % 60);
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                durationEl.textContent = `${minutes}:${seconds}`;
+            }
+        }
+
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audioPlayer.duration;
+            
+            if (duration) {
+                audioPlayer.currentTime = (clickX / width) * duration;
+            }
+        }
+
+        function setVolume() {
+            audioPlayer.volume = volumeSlider.value;
+        }
+
+        function toggleAudioRepeat() {
+            isAudioRepeating = !isAudioRepeating;
+            audioPlayer.loop = isAudioRepeating;
+            repeatAudioBtn.textContent = ` Repetir ${isAudioRepeating ? '(ON)' : ''}`;
+            repeatAudioBtn.classList.toggle('active', isAudioRepeating);
+        }
+
+        function toggleShuffle() {
+            isShuffled = !isShuffled;
+            shuffleBtn.textContent = `Embaralhar ${isShuffled ? '(ON)' : ''}`;
+            shuffleBtn.classList.toggle('active', isShuffled);
+            
+            if (isShuffled) {
+                // Salvar ordem original
+                originalPlaylistOrder = [...playlist];
+                
+                // Embaralhar a playlist
+                for (let i = playlist.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [playlist[i], playlist[j]] = [playlist[j], playlist[i]];
+                }
+                
+                // Atualizar índice atual
+                const currentTrack = originalPlaylistOrder[currentTrackIndex];
+                currentTrackIndex = playlist.findIndex(track => track.url === currentTrack.url);
+            } else {
+                // Restaurar ordem original
+                if (originalPlaylistOrder.length > 0) {
+                    playlist = [...originalPlaylistOrder];
+                    
+                    // Atualizar índice atual
+                    const currentTrack = playlist[currentTrackIndex];
+                    currentTrackIndex = originalPlaylistOrder.findIndex(track => track.url === currentTrack.url);
+                }
+            }
+            
+            updatePlaylistUI();
+        }
+
+        function addToPlaylist(file, url, name, isExample = false) {
+            const track = {
+                url: url,
+                name: name,
+                file: file,
+                isExample: isExample
+            };
+            
+            playlist.push(track);
+            originalPlaylistOrder.push(track);
+            
+            // Se é a primeira música, definir como atual e reproduzir automaticamente
+            if (playlist.length === 1) {
+                currentTrackIndex = 0;
+                setTimeout(() => {
+                    loadTrack(currentTrackIndex);
+                }, 500);
+            }
+            
+            updatePlaylistUI();
+        }
+
+        function removeFromPlaylist(index) {
+            if (index < 0 || index >= playlist.length) return;
+            
+            // Remover também da ordem original
+            const trackToRemove = playlist[index];
+            const originalIndex = originalPlaylistOrder.findIndex(track => track.url === trackToRemove.url);
+            if (originalIndex !== -1) {
+                originalPlaylistOrder.splice(originalIndex, 1);
+            }
+            
+            // Se estamos removendo a música atual
+            if (index === currentTrackIndex) {
+                if (playlist.length === 1) {
+                    // Única música na playlist
+                    stopAudio();
+                    currentTrackIndex = -1;
+                    audioPlayer.src = '';
+                } else if (currentTrackIndex === playlist.length - 1) {
+                    // Última música - ir para a primeira
+                    currentTrackIndex = 0;
+                    loadTrack(currentTrackIndex);
+                } else {
+                    // Manter o mesmo índice, que agora aponta para a próxima música
+                    loadTrack(currentTrackIndex);
+                }
+            } else if (index < currentTrackIndex) {
+                // A música removida está antes da atual, ajustar índice
+                currentTrackIndex--;
+            }
+            
+            playlist.splice(index, 1);
+            updatePlaylistUI();
+        }
+
+        function updatePlaylistUI() {
+            audioPlaylist.innerHTML = '';
+            
+            if (playlist.length === 0) {
+                const emptyItem = document.createElement('div');
+                emptyItem.classList.add('playlist-item');
+                emptyItem.innerHTML = `
+                    Nenhuma música na playlist
+                    <div class="video-info">Adicione músicas para começar</div>
+                `;
+                audioPlaylist.appendChild(emptyItem);
+                return;
+            }
+            
+            playlist.forEach((track, index) => {
+                const playlistItem = document.createElement('div');
+                const isActive = index === currentTrackIndex;
+                const isPlaying = isActive && !audioPlayer.paused && audioPlayer.currentTime > 0;
+                
+                playlistItem.classList.add('playlist-item');
+                if (isActive) playlistItem.classList.add('active');
+                if (isPlaying) playlistItem.classList.add('playing');
+                
+                playlistItem.innerHTML = `
+                    <div style="flex: 1;">
+                        ${track.name}
+                        <div class="video-info">${track.isExample ? 'Exemplo' : 'Arquivo local'} • ${index + 1}/${playlist.length}</div>
+                    </div>
+                    <div class="playlist-controls">
+                        <button class="playlist-control-btn remove-btn" data-index="${index}">🗑</button>
+                        <button class="playlist-control-btn up-btn" data-index="${index}">⬆</button>
+                        <button class="playlist-control-btn down-btn" data-index="${index}">⬇</button>
+                    </div>
+                `;
+                
+                playlistItem.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('playlist-control-btn')) {
+                        loadTrack(index);
+                    }
+                });
+                
+                audioPlaylist.appendChild(playlistItem);
+            });
+            
+            // Adicionar event listeners para os botões de controle
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFromPlaylist(index);
+                });
+            });
+            
+            document.querySelectorAll('.up-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.getAttribute('data-index'));
+                    if (index > 0) {
+                        // Trocar posição com o item anterior
+                        [playlist[index], playlist[index-1]] = [playlist[index-1], playlist[index]];
+                        [originalPlaylistOrder[index], originalPlaylistOrder[index-1]] = [originalPlaylistOrder[index-1], originalPlaylistOrder[index]];
+                        
+                        // Ajustar índice atual se necessário
+                        if (currentTrackIndex === index) {
+                            currentTrackIndex = index - 1;
+                        } else if (currentTrackIndex === index - 1) {
+                            currentTrackIndex = index;
+                        }
+                        
+                        updatePlaylistUI();
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.down-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.getAttribute('data-index'));
+                    if (index < playlist.length - 1) {
+                        // Trocar posição com o próximo item
+                        [playlist[index], playlist[index+1]] = [playlist[index+1], playlist[index]];
+                        [originalPlaylistOrder[index], originalPlaylistOrder[index+1]] = [originalPlaylistOrder[index+1], originalPlaylistOrder[index]];
+                        
+                        // Ajustar índice atual se necessário
+                        if (currentTrackIndex === index) {
+                            currentTrackIndex = index + 1;
+                        } else if (currentTrackIndex === index + 1) {
+                            currentTrackIndex = index;
+                        }
+                        
+                        updatePlaylistUI();
+                    }
+                });
+            });
+        }
+
+        // Carregar áudios de exemplo
+        function loadExampleAudios() {
+            const exampleAudios = [
+                {
+                    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+                    name: 'SoundHelix - Song 1'
+                },
+                {
+                    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', 
+                    name: 'SoundHelix - Song 2'
+                },
+                {
+                    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+                    name: 'SoundHelix - Song 3'
+                }
+            ];
+            
+            exampleAudios.forEach(audio => {
+                addToPlaylist(null, audio.url, audio.name, true);
+            });
+            
+            audioStatusText.textContent = 'Exemplos carregados';
+        }
+
+        // Event listeners para áudio
+        playBtn.addEventListener('click', playAudio);
+        pauseBtn.addEventListener('click', pauseAudio);
+        stopBtn.addEventListener('click', stopAudio);
+        audioPlayer.addEventListener('timeupdate', updateProgress);
+        progressContainer.addEventListener('click', setProgress);
+        volumeSlider.addEventListener('input', setVolume);
+        repeatAudioBtn.addEventListener('click', toggleAudioRepeat);
+        shuffleBtn.addEventListener('click', toggleShuffle);
+        prevBtn.addEventListener('click', playPrevTrack);
+        nextBtn.addEventListener('click', playNextTrack);
+        exampleAudioBtn.addEventListener('click', loadExampleAudios);
+
+        // Quando uma música termina, tocar a próxima automaticamente
+        audioPlayer.addEventListener('ended', function() {
+            if (!isAudioRepeating) {
+                playNextTrack();
+            }
+        });
+
+        // Carregar arquivos de áudio local
+        audioFile.addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const objectURL = URL.createObjectURL(file);
+                    const name = file.name.length > 30 ? file.name.substring(0, 30) + '...' : file.name;
+                    addToPlaylist(file, objectURL, name, false);
+                }
+                
+                audioStatusText.textContent = `${files.length} música(s) adicionada(s)`;
+            }
+        });
+
+        // Funções para GIF
+        function toggleGifRepeat() {
+            isGifRepeating = !isGifRepeating;
+            repeatGifBtn.textContent = ` Repetir GIF ${isGifRepeating ? '(ON)' : ''}`;
+            repeatGifBtn.classList.toggle('active', isGifRepeating);
+            
+            if (currentGif && isGifRepeating) {
+                gifDisplay.classList.add('pulse');
+                gifStatusText.textContent = 'Repetindo';
+            } else {
+                gifDisplay.classList.remove('pulse');
+                gifStatusText.textContent = currentGif ? 'Carregado' : 'Nenhum GIF';
+            }
+        }
+
+        // Carregar arquivo GIF local
+        gifFile.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type === 'image/gif') {
+                const objectURL = URL.createObjectURL(file);
+                gifDisplay.src = objectURL;
+                currentGif = objectURL;
+                
+                gifInfo.textContent = `GIF: ${file.name.length > 30 ? file.name.substring(0, 30) + '...' : file.name}`;
+                gifStatus.classList.add('active');
+                gifStatusText.textContent = 'Carregado';
+                
+                if (isGifRepeating) {
+                    gifDisplay.classList.add('pulse');
+                    gifStatusText.textContent = 'Repetindo';
+                }
+            }
+        });
+
+        // Event listeners para GIF
+        repeatGifBtn.addEventListener('click', toggleGifRepeat);
+
+        // Configurar arrastar e soltar para GIFs
+        const gifSection = document.querySelectorAll('.media-section')[1];
+        gifSection.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.border = '1px dashed #444';
+        });
+        
+        gifSection.addEventListener('dragleave', function() {
+            this.style.border = '1px solid var(--border-color)';
+        });
+        
+        gifSection.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.border = '1px solid var(--border-color)';
+            
+            if (e.dataTransfer.files.length) {
+                const file = e.dataTransfer.files[0];
+                if (file.type === 'image/gif') {
+                    const objectURL = URL.createObjectURL(file);
+                    gifDisplay.src = objectURL;
+                    currentGif = objectURL;
+                    
+                    gifInfo.textContent = `GIF: ${file.name.length > 30 ? file.name.substring(0, 30) + '...' : file.name}`;
+                    gifStatus.classList.add('active');
+                    gifStatusText.textContent = 'Carregado';
+                    
+                    if (isGifRepeating) {
+                        gifDisplay.classList.add('pulse');
+                        gifStatusText.textContent = 'Repetindo';
+                    }
+                }
+            }
+        });
+
+        // Inicializar com um GIF de exemplo
+        window.onload = function() {
+            gifDisplay.src = 'https://media.giphy.com/media/3o7aD2d7hy9ktXNDP2/giphy.gif';
+            gifInfo.textContent = 'GIF de exemplo carregado';
+            gifStatus.classList.add('active');
+            gifStatusText.textContent = 'Carregado';
+            currentGif = gifDisplay.src;
+        };
+
+        // Detectar orientação da tela
+        function handleOrientation() {
+            if (window.innerHeight > window.innerWidth) {
+                document.body.classList.add('portrait');
+                document.body.classList.remove('landscape');
+            } else {
+                document.body.classList.add('landscape');
+                document.body.classList.remove('portrait');
+            }
+        }
+
+        window.addEventListener('resize', handleOrientation);
+        window.addEventListener('orientationchange', handleOrientation);
+        handleOrientation();
+
+        // Touch events para mobile
+        let touchStartX = 0;
+        progressContainer.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        progressContainer.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const progressWidth = progressContainer.clientWidth;
+            const duration = audioPlayer.duration;
+            
+            if (duration) {
+                const touchDistance = touchEndX - touchStartX;
+                const timeChange = (touchDistance / progressWidth) * duration;
+                audioPlayer.currentTime += timeChange;
+            }
+        });
+    </script>
+</body>
+</html>
